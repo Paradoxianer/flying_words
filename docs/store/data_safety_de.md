@@ -1,6 +1,6 @@
 # Google Play „Datensicherheit"-Formular — Ausfüllhilfe
 
-> Stand 17.07.2026, basierend auf dem tatsächlichen Verhalten der App zu
+> Stand 23.09.2026 (aktualisiert mit #105), basierend auf dem tatsächlichen Verhalten der App zu
 > diesem Zeitpunkt (siehe `lib/src/legal/privacy_policy_content.dart` und die
 > `privacy*`-Einträge in `lib/l10n/app_de.arb` — das ist die Quelle der
 > Wahrheit, diese Datei fasst sie nur fürs Play-Console-Formular zusammen).
@@ -29,7 +29,8 @@ Weitergabe an eingebundene Drittanbieter-SDKs mit ein.)
 ### Gerätekennungen
 
 - **Werbe-ID** (Advertising ID)
-  - Gesammelt: Ja (über Google AdMob)
+  - Gesammelt: Ja (über Google AdMob; Werbebanner und freiwillige
+    Belohnungsvideos im Shop)
   - Geteilt: Ja (mit Google/AdMob)
   - Zweck: Werbung oder Marketing
   - Optional oder verpflichtend: **Optional** in Bezug auf Personalisierung
@@ -42,7 +43,13 @@ Weitergabe an eingebundene Drittanbieter-SDKs mit ein.)
 
 - **Spieler-ID/Anzeigename bei Google Play Games Services**
   - Gesammelt: Ja, aber nur wenn der Spieler sich **aktiv und freiwillig**
-    anmeldet (Bestenliste/Erfolge). Ohne Anmeldung: nein.
+    anmeldet (Bestenliste). Ohne Anmeldung: nein. Die Anmeldung wird einmalig
+    beim ersten Start angeboten, die Entscheidung gespeichert und ist in den
+    Einstellungen an-/abschaltbar (#126).
+  - Übertragene Inhalte: drei Punktestände (Gesamtpunktzahl, bester
+    Einzellauf, Anzahl auswendig gelernter Verse); Spielername und Punktestand
+    können in der Bestenliste für andere Spieler sichtbar sein. Erfolge
+    werden aktuell nicht vergeben.
   - Geteilt: Ja (mit Google Play Games Services)
   - Zweck: App-Funktionalität (Bestenliste, Erfolge)
   - Optional oder verpflichtend: **Optional** — die App ist ohne Anmeldung

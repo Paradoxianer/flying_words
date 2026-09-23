@@ -199,7 +199,7 @@ class _PlaySessionScreenState extends State<PlaySessionScreen> {
                               FlyingWord(
                                   lesson: widget.lesson,
                                   state: levelState,
-                                  duration: difficultySpeed[widget.difficulty] ??
+                                  duration: difficultyFlightTime[widget.difficulty] ??
                                       Duration(seconds: 7),
                                   numberFlyingWords:
                                       difficultyWordcount[widget.difficulty]),

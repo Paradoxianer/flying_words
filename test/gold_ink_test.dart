@@ -2,50 +2,63 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flying_words/src/currency/gold_ink.dart';
 import 'package:flying_words/src/currency/persistence/memory_gold_ink_persistence.dart';
 import 'package:flying_words/src/game_internals/lesson.dart';
+import 'package:flying_words/src/jokers/joker_type_info.dart';
 
 void main() {
-  group('goldInkForRun', () {
-    test('a non-flawless run earns nothing on seal I/II (#54)', () {
-      // 2 errors out of 20 words is worth 2 stars, not the max 3 - not
-      // flawless.
-      expect(goldInkForRun(Difficulty.slow, 2, 20), 0);
-      expect(goldInkForRun(Difficulty.normal, 2, 20), 0);
-      // Even the blind bonus can't turn a non-flawless run into a reward.
-      expect(goldInkForRun(Difficulty.slow, 2, 20, blindBonus: true), 0);
-    });
-
-    test('a flawless (0-error) run earns the base reward', () {
-      expect(goldInkForRun(Difficulty.slow, 0, 20), 5);
-      expect(goldInkForRun(Difficulty.normal, 0, 20), 12);
-    });
-
-    test(
-        'seal III earns its reward as long as the error rate stays at or '
-        'under 30% - its master star needs an actual clear, not just any '
-        'finish (#114 follow-up)', () {
-      expect(goldInkForRun(Difficulty.insane, 0, 20), 25);
-      // 5/20 = 25%: still within the master-star threshold.
-      expect(goldInkForRun(Difficulty.insane, 5, 20), 25);
-      // 7/20 = 35%: over it - no reward.
-      expect(goldInkForRun(Difficulty.insane, 7, 20), 0);
-    });
-
-    test('the blind bonus adds 50% on top of a flawless run', () {
-      expect(goldInkForRun(Difficulty.slow, 0, 20, blindBonus: true), 8);
-      expect(goldInkForRun(Difficulty.insane, 0, 20, blindBonus: true), 38);
-    });
-
-    test('using a joker halves the total, applied last (#53)', () {
-      // A non-flawless run stays at 0 regardless.
-      expect(goldInkForRun(Difficulty.slow, 2, 20, jokerUsed: true), 0);
-      // Flawless, halved: 5 * 0.5 = 2.5 -> 3.
-      expect(goldInkForRun(Difficulty.slow, 0, 20, jokerUsed: true), 3);
-      // Flawless + blind + joker: 5 * 1.5 * 0.5 = 3.75 -> 4.
+  group('goldInkForRun (#120)', () {
+    test('only a new best time earns Goldtinte', () {
+      expect(goldInkForRun(Difficulty.slow, isNewBest: false), 0);
+      expect(goldInkForRun(Difficulty.normal, isNewBest: false), 0);
+      expect(goldInkForRun(Difficulty.insane, isNewBest: false), 0);
+      // Not even the blind bonus turns a non-record into a reward.
       expect(
-        goldInkForRun(Difficulty.slow, 0, 20,
-            blindBonus: true, jokerUsed: true),
-        4,
+          goldInkForRun(Difficulty.slow, isNewBest: false, blindBonus: true),
+          0);
+    });
+
+    test('a new best time pays 1 / 2 / 3 for seal I / II / III', () {
+      expect(goldInkForRun(Difficulty.slow, isNewBest: true), 1);
+      expect(goldInkForRun(Difficulty.normal, isNewBest: true), 2);
+      expect(goldInkForRun(Difficulty.insane, isNewBest: true), 3);
+    });
+
+    test('two fully completed verses pay for exactly one Joker', () {
+      final perVerse = goldInkBaseReward.values.reduce((a, b) => a + b);
+      expect(2 * perVerse, jokerPriceInGoldInk);
+    });
+
+    test('the blind bonus adds 50%, rounded', () {
+      expect(
+          goldInkForRun(Difficulty.slow, isNewBest: true, blindBonus: true), 2);
+      expect(
+          goldInkForRun(Difficulty.normal, isNewBest: true, blindBonus: true),
+          3);
+      expect(
+          goldInkForRun(Difficulty.insane, isNewBest: true, blindBonus: true),
+          5);
+    });
+
+    test('using a joker halves the total, rounded down (#53)', () {
+      expect(goldInkForRun(Difficulty.slow, isNewBest: false, jokerUsed: true),
+          0);
+      expect(goldInkForRun(Difficulty.slow, isNewBest: true, jokerUsed: true),
+          0);
+      expect(
+          goldInkForRun(Difficulty.normal, isNewBest: true, jokerUsed: true),
+          1);
+      expect(
+          goldInkForRun(Difficulty.insane, isNewBest: true, jokerUsed: true),
+          1);
+      // Blind + joker: 3 * 1.5 * 0.5 = 2.25 -> 2.
+      expect(
+        goldInkForRun(Difficulty.insane,
+            isNewBest: true, blindBonus: true, jokerUsed: true),
+        2,
       );
+    });
+
+    test('a rewarded ad is worth at least 7 Goldtinte', () {
+      expect(goldInkRewardedAdAmount, greaterThanOrEqualTo(7));
     });
   });
 

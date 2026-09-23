@@ -203,6 +203,19 @@
     }
   },
   "challengesStreakMilestonesDone": "Both streak bonuses already earned this streak! ✓",
+  "challengesRewardLabel": "Reward: {count, plural, =1{1 random Joker} other{{count} random Jokers}}",
+  "@challengesRewardLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "challengesStreakRewardLabel": "Reward after {days} days: {count, plural, =1{1 random Joker} other{{count} random Jokers}}",
+  "@challengesStreakRewardLabel": {
+    "placeholders": {
+      "days": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
   "challengeRewardEarned": "{count, plural, =1{+1 Joker earned!} other{+{count} Jokers earned!}}",
   "@challengeRewardEarned": {
     "placeholders": {

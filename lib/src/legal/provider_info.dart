@@ -22,5 +22,5 @@ class ProviderInfo {
 
   /// Last time the privacy policy's substance changed. Update this whenever
   /// the "Datenschutzerklärung" section texts change materially.
-  static const privacyPolicyLastUpdated = '2026-07-15';
+  static const privacyPolicyLastUpdated = '2026-09-23';
 }

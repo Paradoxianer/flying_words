@@ -59,27 +59,39 @@ class _ChallengesTabState extends State<ChallengesTab> {
         if (dailyLesson case final lesson?)
           _ChallengeCard(
             title: l10n.challengesDailyTitle,
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    lesson.verse,
-                    style: ScriptoriumText.body
-                        .copyWith(color: palette.inkFullOpacity),
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        lesson.verse,
+                        style: ScriptoriumText.body
+                            .copyWith(color: palette.inkFullOpacity),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    if (challenges.dailyClaimed)
+                      Text(
+                        l10n.challengesDailyDone,
+                        style: ScriptoriumText.body
+                            .copyWith(color: palette.gold),
+                      )
+                    else
+                      FilledButton(
+                        onPressed: () => GoRouter.of(context).go(
+                            '/play/session/${lesson.number}/${Difficulty.slow.name}'),
+                        child: Text(l10n.challengesDailyCta),
+                      ),
+                  ],
                 ),
-                const SizedBox(width: 8),
-                if (challenges.dailyClaimed)
-                  Text(
-                    l10n.challengesDailyDone,
-                    style: ScriptoriumText.body.copyWith(color: palette.gold),
-                  )
-                else
-                  FilledButton(
-                    onPressed: () => GoRouter.of(context).go(
-                        '/play/session/${lesson.number}/${Difficulty.slow.name}'),
-                    child: Text(l10n.challengesDailyCta),
-                  ),
+                const SizedBox(height: 8),
+                _RewardBadge(
+                  key: const Key('reward-daily'),
+                  text: l10n.challengesRewardLabel(dailyRewardJokers),
+                  claimed: challenges.dailyClaimed,
+                ),
               ],
             ),
           ),
@@ -113,6 +125,12 @@ class _ChallengesTabState extends State<ChallengesTab> {
                     color: palette.gold,
                   ),
                 ),
+                const SizedBox(height: 8),
+                _RewardBadge(
+                  key: const Key('reward-weekly'),
+                  text: l10n.challengesRewardLabel(weeklyRewardJokers),
+                  claimed: challenges.weeklyClaimed,
+                ),
                 if (challenges.weeklyClaimed) ...[
                   const SizedBox(height: 6),
                   Text(
@@ -137,6 +155,18 @@ class _ChallengesTabState extends State<ChallengesTab> {
               Text(
                 _nextMilestoneText(l10n, challenges),
                 style: ScriptoriumText.body.copyWith(color: palette.gold),
+              ),
+              const SizedBox(height: 8),
+              _RewardBadge(
+                key: const Key('reward-streak-3'),
+                text: l10n.challengesStreakRewardLabel(3, streak3RewardJokers),
+                claimed: challenges.streak3Claimed,
+              ),
+              const SizedBox(height: 6),
+              _RewardBadge(
+                key: const Key('reward-streak-7'),
+                text: l10n.challengesStreakRewardLabel(7, streak7RewardJokers),
+                claimed: challenges.streak7Claimed,
               ),
             ],
           ),
@@ -190,6 +220,44 @@ class _ChallengeCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           child,
+        ],
+      ),
+    );
+  }
+}
+
+/// Spells out what completing a challenge pays (#129) - gold-framed so it
+/// reads as "the prize" at a glance, and ticked off once it's been earned.
+class _RewardBadge extends StatelessWidget {
+  final String text;
+  final bool claimed;
+
+  const _RewardBadge({super.key, required this.text, required this.claimed});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.watch<Palette>();
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: palette.gold.withValues(alpha: claimed ? 0.08 : 0.2),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: palette.gold),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(claimed ? Icons.check_circle : Icons.card_giftcard,
+              color: palette.gold, size: 20),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              text,
+              style: ScriptoriumText.body.copyWith(
+                color: claimed ? palette.inkFaded : palette.inkFullOpacity,
+              ),
+            ),
+          ),
         ],
       ),
     );

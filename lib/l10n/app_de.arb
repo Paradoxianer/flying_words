@@ -203,6 +203,19 @@
     }
   },
   "challengesStreakMilestonesDone": "Beide Serien-Boni diese Serie schon verdient! ✓",
+  "challengesRewardLabel": "Belohnung: {count, plural, =1{1 Zufalls-Joker} other{{count} Zufalls-Joker}}",
+  "@challengesRewardLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "challengesStreakRewardLabel": "Belohnung nach {days} Tagen: {count, plural, =1{1 Zufalls-Joker} other{{count} Zufalls-Joker}}",
+  "@challengesStreakRewardLabel": {
+    "placeholders": {
+      "days": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
   "challengeRewardEarned": "{count, plural, =1{+1 Joker verdient!} other{+{count} Joker verdient!}}",
   "@challengeRewardEarned": {
     "placeholders": {

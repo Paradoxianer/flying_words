@@ -10,10 +10,10 @@
 /// language.
 class ProviderInfo {
   static const name = 'Matthias Lindner';
-  static const street = 'Horst-Menzel-Str. 5';
-  static const zipCity = '09112 Chemnitz';
+  static const street = 'Hammerberg 1';
+  static const zipCity = '09599 Freiberg';
   static const country = 'Germany';
-  static const email = 'two4god@gmail.com';
+  static const email = 'info@projectconceptor.de';
   static const phone = '+49 163 86 87 637';
 
   /// Street, ZIP/city and country joined for the privacy policy's shorter

@@ -15,6 +15,16 @@ Map<Difficulty, Duration> difficultySpeed = {
   Difficulty.insane: Duration(seconds: 1,milliseconds: 750 ),
 };
 
+/// How long a word actually flies on screen (#128). Kept apart from
+/// [difficultySpeed] because that one is also the reference for the score
+/// formula - stretching it would shift every score and leaderboard entry.
+/// Stage 2 (normal) was too hard, so it flies a touch slower.
+Map<Difficulty, Duration> difficultyFlightTime = {
+  Difficulty.slow: difficultySpeed[Difficulty.slow]!,
+  Difficulty.normal: Duration(seconds: 2, milliseconds: 250),
+  Difficulty.insane: difficultySpeed[Difficulty.insane]!,
+};
+
 Map<Difficulty, int> difficultyWordcount = {
   Difficulty.slow: 3,
   Difficulty.normal: 6,

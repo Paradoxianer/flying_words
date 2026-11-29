@@ -141,12 +141,11 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
     assert(Platform.isAndroid || Platform.isIOS,
         'AdMob currently does not support ${Platform.operatingSystem}');
     _bannerAd = BannerAd(
-      // This is a test ad unit ID from
-      // https://developers.google.com/admob/android/test-ads. When ready,
-      // you replace this with your own, production ad unit ID,
-      // created in https://apps.admob.com/.
+      // Fallback path (no preloaded ad, or orientation change): must use the
+      // same production unit as AdsController.preloadAd(). iOS still uses
+      // AdMob's sample banner ID until an iOS app exists in AdMob.
       adUnitId: Theme.of(context).platform == TargetPlatform.android
-          ? 'ca-app-pub-3940256099942544/6300978111'
+          ? 'ca-app-pub-5517526465149171/9788331428'
           : 'ca-app-pub-3940256099942544/2934735716',
       size: size,
       request: const AdRequest(),

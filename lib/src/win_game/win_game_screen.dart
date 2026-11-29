@@ -116,14 +116,14 @@ class WinGameScreen extends StatelessWidget {
         squarishMainArea: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            if (adsControllerAvailable && !adsRemoved) ...[
-              const Expanded(
-                child: Center(
-                  child: BannerAdWidget(),
-                ),
-              ),
-            ],
-            Flexible(
+            // The banner takes exactly its own size once loaded (nothing
+            // before that) and the content below scrolls, so the ad can
+            // neither leave an empty half screen while loading nor overlap
+            // the text on small phones - it used to sit in an Expanded that
+            // was often shorter than the 250px medium rectangle.
+            if (adsControllerAvailable && !adsRemoved)
+              const Center(child: BannerAdWidget()),
+            Expanded(
               child: RepaintBoundary(
                 key: shareBoundaryKey,
                 child: Container(

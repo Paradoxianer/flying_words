@@ -29,8 +29,8 @@ Insane-Modus, mit Sterne-Bewertung nach Fehlerquote
 regelmäßige Üben
 ✅ Joker (Sanduhr, Vergebung, Klarheit, Bonuszeit) helfen bei schweren Versen –
 verdient durch Herausforderungen, im Shop gekauft oder per Werbevideo erhalten
-✅ Goldtinte als Spielwährung für den Joker-Shop – verdient durch fehlerfreie
-Läufe, kein Wett- oder Einsatz-Modus
+✅ Goldtinte als Spielwährung für den Joker-Shop – verdient durch neue
+Bestzeiten, kein Wett- oder Einsatz-Modus
 ✅ „Das Auge" – Text ausblenden und ganz aus dem Gedächtnis spielen, mit
 Punktebonus
 ✅ Eigene Bibelstellen frei wählbar und ebenso spielend auswendig lernen

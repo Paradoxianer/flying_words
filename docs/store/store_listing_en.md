@@ -27,8 +27,8 @@ mode, star rating based on your error rate
 ✅ Daily and weekly challenges with a streak bonus for practicing regularly
 ✅ Jokers (Hourglass, Forgiveness, Clarity, Bonus Time) help with tough
 verses – earn them through challenges, buy them in the shop, or watch an ad
-✅ Goldtinte in-game currency for the Joker shop – earned through flawless
-runs, no betting or wagering mechanics of any kind
+✅ Goldtinte in-game currency for the Joker shop – earned through new best
+times, no betting or wagering mechanics of any kind
 ✅ "The Eye" – hide the text and play entirely from memory, with a score
 bonus
 ✅ Add your own Bible passages and memorize them the same way

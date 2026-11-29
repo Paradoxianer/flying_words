@@ -300,16 +300,22 @@ class _PlaySessionScreenState extends State<PlaySessionScreen> {
     // win screen ("Neue Bestzeit!").
     final previousBest =
         playerProgress.getScoreforVerse(progressKey, widget.difficulty);
+    // Only a new best time earns Goldtinte (#120) - decided against the
+    // stored best, so it must be read before the update below.
+    final isNewBestTime =
+        VerseProgress.isNewBestTime(widget.difficulty, previousBest, score);
     // "Vers-Meister-Bonus" (#53): only the run that first finishes every
     // seal of a verse counts, so this must be read before the update below.
     final wasVerseMastered =
         playerProgress.progressForVerse(progressKey).finished(Difficulty.insane);
     playerProgress.setScoreforVerse(progressKey, widget.difficulty, score);
 
-    // Award Goldtinte for the run (#54); halved if a Joker was used (#53).
-    final goldInkEarned = goldInkForRun(
-        widget.difficulty, state.numErrors, widget.lesson.words.length,
-        blindBonus: state.blindRun, jokerUsed: state.jokerUsed);
+    // Award Goldtinte for a new best time (#54, #120); halved if a Joker
+    // was used (#53).
+    final goldInkEarned = goldInkForRun(widget.difficulty,
+        isNewBest: isNewBestTime,
+        blindBonus: state.blindRun,
+        jokerUsed: state.jokerUsed);
     context.read<GoldInkController>().earn(goldInkEarned);
 
     // Daily/weekly challenges and the play streak (#53 Phase C).

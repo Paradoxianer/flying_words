@@ -56,17 +56,20 @@ class WinGameScreen extends StatelessWidget {
     this.previousBest,
   });
 
-  /// A run only counts as a new best if it actually earned at least one
-  /// star (#114) - otherwise a deliberately botched, fast run (every word
-  /// left flying past uncaught) could "beat" a slow but flawless one on
-  /// time alone, and the very first attempt at a verse would always be
-  /// celebrated as a new best regardless of quality.
-  bool get _isNewBestTime {
-    final earnedStars = VerseProgress.starsForRun(
-        difficulty, levelState.numErrors, lesson.words.length);
-    if (earnedStars <= 0) return false;
-    return previousBest == null || score.duration < previousBest!.duration;
-  }
+  /// Same rule that decides the Goldtinte payout (#120): at least as many
+  /// stars as before and a shorter time - a slower run with more stars
+  /// isn't a new *time*.
+  bool get _isNewBestTime => VerseProgress.isNewBestTime(
+      difficulty,
+      previousBest,
+      // Errors and word count are what the stars are computed from; the
+      // real score carries them already, this just doesn't depend on it.
+      Score(
+        score: score.score,
+        duration: score.duration,
+        errors: levelState.numErrors,
+        wordCount: lesson.words.length,
+      ));
 
   /// Captures [boundaryKey]'s current content as a PNG and shares it
   /// together with [text] (#6). Falls back to a text-only share if the

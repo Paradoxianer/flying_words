@@ -7,43 +7,41 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../game_internals/lesson.dart';
-import '../player_progress/player_progress.dart';
 import 'persistence/gold_ink_persistence.dart';
 
-/// Goldtinte reward per seal for a flawless run (revised 16.07.2026: a run
-/// with any errors used to still earn the full base reward, which felt
-/// wrong - 5 errors on seal II paid out the same 25 as a perfect run).
+/// Goldtinte reward per seal for a new best time (#120): 1 / 2 / 3 for
+/// seal I / II / III. Deliberately small - Goldtinte is only earned by
+/// beating one's own record, and a Joker costs 12 (see
+/// `jokerPriceInGoldInk`), so two fully completed verses (1+2+3 each) pay
+/// for exactly one.
 const goldInkBaseReward = {
-  Difficulty.slow: 5,
-  Difficulty.normal: 12,
-  Difficulty.insane: 25,
+  Difficulty.slow: 1,
+  Difficulty.normal: 2,
+  Difficulty.insane: 3,
 };
 
 /// Goldtinte granted for watching a rewarded ad in the shop (#54 Phase D
-/// addendum) - deliberately equal to a flawless seal I win, so it reads as
-/// "worth about the easiest win" rather than a shortcut past earning it.
-final goldInkRewardedAdAmount = goldInkBaseReward[Difficulty.slow]!;
+/// addendum) - with the small per-run rewards of #120 it has to be a
+/// worthwhile chunk (#120: at least 7), a bit over half a Joker.
+const goldInkRewardedAdAmount = 7;
 
-/// Goldtinte earned for a run on [difficulty] with [errors] mistakes out of
-/// [wordCount] words (#114 - errors alone don't say much without knowing
-/// how long the verse was).
+/// Goldtinte earned for a run on [difficulty] (#120).
 ///
-/// Only a flawless (max-star) run earns anything at all - seal I/II need
-/// zero errors, seal III's only star is already a completion star, so any
-/// finish there counts. On top of that: +50% if [blindBonus] applies (the
-/// verse text was hidden the whole run), the same bonus and stacking
-/// `Score.fromResult` uses for the run's score; halved if [jokerUsed]
-/// applies (any joker was used this run, #53) - the steep joker price is
-/// the main economic brake, this is just a reward-layer correction and
-/// never touches stars, score or leaderboards.
-int goldInkForRun(Difficulty difficulty, int errors, int wordCount,
-    {bool blindBonus = false, bool jokerUsed = false}) {
-  final stars = VerseProgress.starsForRun(difficulty, errors, wordCount);
-  final flawless = stars >= VerseProgress.maxStars(difficulty);
-  if (!flawless) return 0;
+/// Only a new best time earns anything ([isNewBest], see
+/// `VerseProgress.isNewBestTime`) - repeating a verse without beating your
+/// record pays nothing, which keeps Goldtinte from being farmed. On top of
+/// the seal's base reward: +50% if [blindBonus] applies (the verse text
+/// was hidden the whole run, same bonus and stacking as `Score.fromResult`);
+/// halved, rounded down, if [jokerUsed] applies (any joker was used this
+/// run, #53) - it never touches stars, score or leaderboards.
+int goldInkForRun(Difficulty difficulty,
+    {required bool isNewBest,
+    bool blindBonus = false,
+    bool jokerUsed = false}) {
+  if (!isNewBest) return 0;
   var amount = goldInkBaseReward[difficulty]!.toDouble();
   if (blindBonus) amount *= 1.5;
-  if (jokerUsed) amount *= 0.5;
+  if (jokerUsed) return (amount / 2).floor();
   return amount.round();
 }
 

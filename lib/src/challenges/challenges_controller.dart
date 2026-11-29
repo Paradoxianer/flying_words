@@ -32,6 +32,14 @@ DateTime _mondayOf(DateTime d) {
 
 int _seedFor(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
 
+/// Jokers granted per challenge - the single source for both the payout in
+/// [ChallengesController.registerWin] and the reward label on the
+/// challenges tab (#129), so the two can't drift apart.
+const dailyRewardJokers = 1;
+const weeklyRewardJokers = 2;
+const streak3RewardJokers = 1;
+const streak7RewardJokers = 1;
+
 /// Tracks the daily verse, the weekly star goal and the play streak (#53
 /// Phase C) - local-only, no backend needed. Awards Jokers as the reward
 /// currency; the caller (see `PlaySessionScreen._playerWon`) is
@@ -73,6 +81,9 @@ class ChallengesController extends ChangeNotifier {
 
   JokerType randomJokerType() =>
       JokerType.values[_random.nextInt(JokerType.values.length)];
+
+  List<JokerType> _randomJokers(int count) =>
+      [for (var i = 0; i < count; i++) randomJokerType()];
 
   /// Rolls a fresh daily verse and/or weekly goal if the stored ones have
   /// expired. [unlockedVerseNumbers] must be the curated verses ([Lesson]s)
@@ -149,11 +160,11 @@ class ChallengesController extends ChangeNotifier {
       );
       if (streakDays >= 3 && !next.streak3Claimed) {
         next = next.copyWith(streak3Claimed: true);
-        earned.add(randomJokerType());
+        earned.addAll(_randomJokers(streak3RewardJokers));
       }
       if (streakDays >= 7 && !next.streak7Claimed) {
         next = next.copyWith(streak7Claimed: true);
-        earned.add(randomJokerType());
+        earned.addAll(_randomJokers(streak7RewardJokers));
       }
     }
 
@@ -163,7 +174,7 @@ class ChallengesController extends ChangeNotifier {
         next.dailyVerseNumber == verseNumber &&
         difficulty == Difficulty.slow) {
       next = next.copyWith(dailyClaimed: true);
-      earned.add(randomJokerType());
+      earned.addAll(_randomJokers(dailyRewardJokers));
     }
 
     // "Wochen-Schreiber": stars earned this week on the rolled seal.
@@ -173,7 +184,7 @@ class ChallengesController extends ChangeNotifier {
       next = next.copyWith(weeklyStars: weeklyStars);
       if (weeklyStars >= next.weeklyTarget) {
         next = next.copyWith(weeklyClaimed: true);
-        earned.addAll([randomJokerType(), randomJokerType()]);
+        earned.addAll(_randomJokers(weeklyRewardJokers));
       }
     }
 

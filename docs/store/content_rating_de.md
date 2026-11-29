@@ -29,7 +29,7 @@ vulgäre Sprache.
 Einsatz-Mechanismus — das wurde bei der Konzeption der Spielwährung
 („Goldtinte", Issue #54) ausdrücklich verworfen, gerade weil Glücksspielnähe
 nicht zu den Werten des Herausgebers passt. Goldtinte wird nur durch
-Spielleistung verdient (fehlerfreie Läufe), nie durch Zufallsmechaniken
+Spielleistung verdient (neue Bestzeiten), nie durch Zufallsmechaniken
 eingesetzt oder riskiert.
 
 ## Nutzergenerierte Inhalte

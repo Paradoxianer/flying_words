@@ -63,6 +63,11 @@ class PrivacyPolicyContent extends StatelessWidget {
           palette: palette,
         ),
         LegalSection(
+          title: l10n.privacyShareTitle,
+          body: l10n.privacyShareBody,
+          palette: palette,
+        ),
+        LegalSection(
           title: l10n.privacyThirdCountryTitle,
           body: l10n.privacyThirdCountryBody,
           palette: palette,

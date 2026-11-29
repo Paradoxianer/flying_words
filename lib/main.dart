@@ -36,6 +36,7 @@ import 'src/currency/gold_ink.dart';
 import 'src/currency/persistence/gold_ink_persistence.dart';
 import 'src/currency/persistence/local_storage_gold_ink_persistence.dart';
 import 'src/games_services/games_services.dart';
+import 'src/games_services/persistence/local_storage_games_sign_in_persistence.dart';
 import 'src/games_services/score.dart';
 import 'src/help/help_screen.dart';
 import 'src/in_app_purchase/in_app_purchase.dart';
@@ -138,8 +139,11 @@ void guardedMain() {
   // yet, so signing in there would just fail. Add `|| Platform.isIOS` back
   // once that's done.
   if (!kIsWeb && Platform.isAndroid) {
-    gamesServicesController = GamesServicesController()
-      // Attempt to log the player in.
+    gamesServicesController = GamesServicesController(
+      persistence: LocalStorageGamesSignInPersistence(),
+    )
+      // Silent check; the sign-in prompt only shows up on the very first
+      // start, afterwards it is up to the settings screen (#126).
       ..initialize();
   }
 
@@ -390,7 +394,7 @@ class MyApp extends StatelessWidget {
               return limits;
             },
           ),
-          Provider<GamesServicesController?>.value(
+          ChangeNotifierProvider<GamesServicesController?>.value(
               value: gamesServicesController),
           ChangeNotifierProvider<CustomVersesController>.value(
               value: customVersesController),

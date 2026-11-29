@@ -7,6 +7,67 @@ import 'package:flying_words/src/player_progress/persistence/memory_player_progr
 import 'package:flying_words/src/player_progress/player_progress.dart';
 
 void main() {
+  group('VerseProgress.isNewBestTime (#120)', () {
+    Score run(int errors, int seconds, {int score = 100}) => Score(
+        score: score,
+        duration: Duration(seconds: seconds),
+        errors: errors,
+        wordCount: 20);
+
+    test('the first run counts, if it earned at least one star', () {
+      expect(VerseProgress.isNewBestTime(Difficulty.slow, null, run(0, 60)),
+          isTrue);
+      expect(VerseProgress.isNewBestTime(Difficulty.slow, null, run(19, 5)),
+          isFalse);
+    });
+
+    test('a shorter time with the same stars is a new best', () {
+      expect(
+          VerseProgress.isNewBestTime(
+              Difficulty.slow, run(0, 60, score: 100), run(0, 50, score: 120)),
+          isTrue);
+    });
+
+    test('a shorter time with more stars is a new best', () {
+      expect(
+          VerseProgress.isNewBestTime(
+              Difficulty.slow, run(3, 60, score: 100), run(0, 50, score: 120)),
+          isTrue);
+    });
+
+    test('a shorter time with fewer stars is not', () {
+      expect(
+          VerseProgress.isNewBestTime(
+              Difficulty.slow, run(0, 60, score: 100), run(1, 30, score: 300)),
+          isFalse);
+    });
+
+    test('more stars but a slower time is not', () {
+      expect(
+          VerseProgress.isNewBestTime(
+              Difficulty.slow, run(3, 60, score: 100), run(0, 90, score: 60)),
+          isFalse);
+    });
+
+    test('the same time is not a new best', () {
+      expect(
+          VerseProgress.isNewBestTime(
+              Difficulty.slow, run(0, 60, score: 100), run(0, 60, score: 100)),
+          isFalse);
+    });
+
+    test(
+        'a faster run that would not replace the stored best (lower score) '
+        'does not count either, so the record cannot be claimed twice', () {
+      // Same stars (2), faster - but more errors cost more score than the
+      // time won, so the stored best would stay.
+      expect(
+          VerseProgress.isNewBestTime(Difficulty.slow,
+              run(1, 60, score: 200), run(2, 59, score: 150)),
+          isFalse);
+    });
+  });
+
   group('VerseProgress.starsForRun (#114)', () {
     test('an absolutely flawless run always earns three stars', () {
       expect(VerseProgress.starsForRun(Difficulty.slow, 0, 3), 3);

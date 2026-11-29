@@ -26,6 +26,11 @@
   "soundEffects": "Sound effects",
   "music": "Music",
   "removeAds": "Remove ads",
+  "playGames": "Play Games",
+  "playGamesSignIn": "Sign in",
+  "playGamesSignOut": "Sign out",
+  "playGamesSignedOut": "Signed out – no more results are sent to Google Play Games.",
+  "playGamesSignInFailed": "Couldn't sign in to Google Play Games.",
   "resetProgress": "Reset progress",
   "progressResetConfirmation": "Progress has been reset.",
   "resetProgressConfirmTitle": "Really reset progress?",
@@ -203,6 +208,19 @@
     }
   },
   "challengesStreakMilestonesDone": "Both streak bonuses already earned this streak! ✓",
+  "challengesRewardLabel": "Reward: {count, plural, =1{1 random Joker} other{{count} random Jokers}}",
+  "@challengesRewardLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "challengesStreakRewardLabel": "Reward after {days} days: {count, plural, =1{1 random Joker} other{{count} random Jokers}}",
+  "@challengesStreakRewardLabel": {
+    "placeholders": {
+      "days": {"type": "int"},
+      "count": {"type": "int"}
+    }
+  },
   "challengeRewardEarned": "{count, plural, =1{+1 Joker earned!} other{+{count} Jokers earned!}}",
   "@challengeRewardEarned": {
     "placeholders": {
@@ -220,7 +238,7 @@
   "helpJokerTitle": "Jokers",
   "helpJokerIntro": "Before a round starts, you can optionally activate Jokers from your inventory in the level selection to help during the run - several at once are possible. Earn them through challenges, buy them in the shop with Goldtinte, or watch an ad for one.",
   "helpGoldInkTitle": "Goldtinte",
-  "helpGoldInkBody": "A flawless run earns Goldtinte - more on harder seals. Trade it for Jokers in the shop, or get some Goldtinte or a Joker for free by watching an ad.",
+  "helpGoldInkBody": "Goldtinte is earned for a new best time - a faster run with at least as many stars - and more on harder seals. Trade it for Jokers in the shop, or get some Goldtinte or a Joker for free by watching an ad.",
   "helpBlindTitle": "The eye — play blind",
   "helpBlindBody": "Above the verse, the eye icon lets you hide the text and play entirely from memory. A successful blind run earns 50% more points.",
   "helpOwnVersesTitle": "Your own verses",
@@ -268,15 +286,17 @@
   "privacyOverviewTitle": "General information",
   "privacyOverviewBody": "We only process personal data within the framework of the GDPR's legal provisions. Depending on the processing activity, the legal basis is Art. 6(1)(a) (consent), (b) (contract performance) or (f) (legitimate interest) GDPR, as noted for each activity below. Flying Words does not run its own servers - data is either stored exclusively on your device or transmitted directly to the third-party providers named below.",
   "privacyLocalTitle": "Local storage",
-  "privacyLocalBody": "Your game progress (unlocked seals, best times, stars), your language setting and your chosen player name are stored exclusively on your device (technically: shared_preferences, or the browser's local storage on the web). This data never leaves your device and is not transmitted to us. Legal basis: Art. 6(1)(f) GDPR (legitimate interest in a working app).",
+  "privacyLocalBody": "Your game progress (unlocked seals, best times, stars), your Goldtinte and Jokers, the state of your challenges and play streaks, custom verses you added, the counter for watched reward videos, your language setting and your chosen player name are stored exclusively on your device (technically: shared_preferences, or the browser's local storage on the web). This data never leaves your device and is not transmitted to us. Legal basis: Art. 6(1)(f) GDPR (legitimate interest in a working app).",
   "privacyVerseApiTitle": "Bible verse lookup",
   "privacyVerseApiBody": "To load Bible text for freely chosen custom verses, the app contacts the public bolls.life API. Only book, chapter and verse are sent, no personal data. The bolls.life privacy policy applies.",
   "privacyAdsTitle": "Advertising (Google AdMob)",
-  "privacyAdsBody": "To offer the app for free, we show ads through Google AdMob (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland). Your device's advertising identifier and other technical data may be processed to display ads and measure their effectiveness; with your consent, also to personalize ads.\n\nOn first launch we ask for your consent via a consent dialog (Google User Messaging Platform) where legally required. You can change or withdraw your choice at any time under Settings -> 'Ad privacy options'.\n\nLegal basis: Art. 6(1)(a) GDPR (consent) for personalized ads, otherwise Art. 6(1)(f) GDPR. More information: https://policies.google.com/privacy and https://policies.google.com/technologies/partner-sites.",
+  "privacyAdsBody": "To offer the app for free, we show banner ads and - voluntarily, in the shop - reward videos through Google AdMob (Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Ireland). Whether you watch a reward video to receive Goldtinte or a Joker is entirely up to you. Your device's advertising identifier and other technical data may be processed to display ads and measure their effectiveness; with your consent, also to personalize ads.\n\nOn first launch we ask for your consent via a consent dialog (Google User Messaging Platform) where legally required. You can change or withdraw your choice at any time under Settings -> 'Ad privacy options'.\n\nLegal basis: Art. 6(1)(a) GDPR (consent) for personalized ads, otherwise Art. 6(1)(f) GDPR. More information: https://policies.google.com/privacy and https://policies.google.com/technologies/partner-sites.",
   "privacyGameServicesTitle": "Player account & leaderboard",
-  "privacyGameServicesBody": "For achievements and leaderboards you can sign in with your existing game account: Google Play Games Services (Google Ireland Limited) on Android, Apple Game Center (Apple Distribution International, Hollyhill Industrial Estate, Cork, Ireland) on iOS. This transmits your player ID or player name plus achievements and scores to the respective provider, which processes them under its own privacy policy.\n\nSigning in is optional; without it the game works fully offline and locally. Legal basis: Art. 6(1)(a) GDPR (consent through actively signing in).\n\nMore information: https://policies.google.com/privacy (Google) and https://www.apple.com/legal/privacy/ (Apple).",
+  "privacyGameServicesBody": "For leaderboards you can sign in with your existing Google account to Google Play Games Services (Google Ireland Limited); this is currently only available on Android. After signing in, your player ID and player name plus three scores - your total score, your best single run and the number of verses memorized - are transmitted to Google, which processes them under its own privacy policy. In the leaderboards, your player name and score may be visible to other players.\n\nSigning in is optional: we offer it once on first launch and remember your decision, so you don't have to confirm it at every start. Under Settings -> 'Play Games' you can sign in or out at any time. After signing out we no longer transmit any scores; the connection of your Google account to Play Games itself can be removed in the Play Games app. Without signing in the game works fully offline and locally. Legal basis: Art. 6(1)(a) GDPR (consent through actively signing in).\n\nMore information: https://policies.google.com/privacy. Should an iOS version with Apple Game Center be released, this policy will be extended before it launches.",
   "privacyCloudSaveTitle": "Planned cloud save (in preparation)",
   "privacyCloudSaveBody": "We plan to optionally back up your game progress across devices using the same game account (Google Play Games or Apple Game Center, see above). This feature is not active yet; this privacy policy will be updated once it launches.",
+  "privacyShareTitle": "Sharing",
+  "privacyShareBody": "After a win you can send an image and a text with your result to an app of your choice using the share function. This only happens on your explicit action and through your operating system's share function; we receive no data. What the chosen app does with the shared content is governed by its own privacy policy.",
   "privacyThirdCountryTitle": "Transfers to third countries",
   "privacyThirdCountryBody": "Google and Apple may also process data in countries outside the EU/EEA, in particular the USA. Both providers are contractually bound to comply with the EU Standard Contractual Clauses or comparable safeguards.",
   "privacyRetentionTitle": "Storage duration",

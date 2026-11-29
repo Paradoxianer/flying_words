@@ -100,6 +100,37 @@ class VerseProgress extends DelegatingMap<Difficulty, Score> {
     return starsForRun(difficulty, score.errors, score.wordCount);
   }
 
+  /// Whether [run] replaces the stored [best] of a verse. Stars must never
+  /// go down: the run with more stars wins, and only for equal stars the
+  /// one with the higher score.
+  static bool replacesBest(Difficulty difficulty, Score best, Score run) {
+    final bestStars = starsForRun(difficulty, best.errors, best.wordCount);
+    final runStars = starsForRun(difficulty, run.errors, run.wordCount);
+    if (bestStars != runStars) return runStars > bestStars;
+    return run.score > best.score;
+  }
+
+  /// Whether [run] is a new best time (#120): at least as many stars as
+  /// the stored [previousBest] and a shorter time. The first run at a verse
+  /// counts, as long as it earned at least one star - otherwise a
+  /// deliberately botched, fast run (every word left flying past uncaught)
+  /// could "beat" a slow but flawless one on time alone (#114).
+  ///
+  /// It must also be a run that actually becomes the stored best
+  /// ([replacesBest]); otherwise the baseline would never move on and the
+  /// same "record" could be claimed again and again.
+  static bool isNewBestTime(
+      Difficulty difficulty, Score? previousBest, Score run) {
+    final runStars = starsForRun(difficulty, run.errors, run.wordCount);
+    if (runStars <= 0) return false;
+    if (previousBest == null) return true;
+    final bestStars =
+        starsForRun(difficulty, previousBest.errors, previousBest.wordCount);
+    return runStars >= bestStars &&
+        run.duration < previousBest.duration &&
+        replacesBest(difficulty, previousBest, run);
+  }
+
   /// A difficulty unlocks once the previous one has at least two stars
   /// (strict unlocking, design decision in #39). Seal I is always open.
   bool unlocked(Difficulty difficulty) {
@@ -194,17 +225,9 @@ class PlayerProgress extends ChangeNotifier {
   void setScoreforVerse(String verse, Difficulty difficulty, Score score) {
     final verseProgress = _progress.putIfAbsent(verse, () => VerseProgress());
     final existing = verseProgress[difficulty];
-    if (existing != null) {
-      // Stars must never go down: keep the run with more stars, and only
-      // for equal stars the one with the higher score.
-      final existingStars = VerseProgress.starsForRun(
-          difficulty, existing.errors, existing.wordCount);
-      final newStars = VerseProgress.starsForRun(
-          difficulty, score.errors, score.wordCount);
-      if (existingStars > newStars ||
-          (existingStars == newStars && existing.score >= score.score)) {
-        return;
-      }
+    if (existing != null &&
+        !VerseProgress.replacesBest(difficulty, existing, score)) {
+      return;
     }
     verseProgress[difficulty] = score;
     _playerScore = _calculateTotalScore();

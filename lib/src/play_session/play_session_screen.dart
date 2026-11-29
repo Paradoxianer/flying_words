@@ -29,6 +29,7 @@ import '../level_selection/levels.dart';
 import '../player_progress/player_progress.dart';
 import '../style/confetti.dart';
 import '../style/palette.dart';
+import '../style/system_insets.dart';
 import '../verses/custom_verses_controller.dart';
 
 class PlaySessionScreen extends StatefulWidget {
@@ -163,71 +164,77 @@ class _PlaySessionScreenState extends State<PlaySessionScreen> {
               children: [
                 IgnorePointer(
                   ignoring: _duringCelebration,
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Consumer<LevelState>(
-                                builder: (context, levelState, child) =>
-                                    PlayScoreboard(
-                                  state: levelState,
-                                  wordCount: widget.lesson.words.length,
+                  // Keep the scoreboard clear of the status bar and the
+                  // "Zurück" button clear of the on-screen navigation bar
+                  // (#102) - this screen doesn't use ResponsiveScreen.
+                  child: Padding(
+                    padding: systemInsets(context),
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Consumer<LevelState>(
+                                  builder: (context, levelState, child) =>
+                                      PlayScoreboard(
+                                    state: levelState,
+                                    wordCount: widget.lesson.words.length,
+                                  ),
                                 ),
                               ),
-                            ),
-                            InkResponse(
-                              onTap: () => _openSettings(context),
-                              child: Image.asset(
-                                'assets/images/settings.png',
-                                semanticLabel: l10n.settings,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Consumer<LevelState>(
-                        builder: (context, levelState, child) => TextProgress(
-                            lesson: widget.lesson, state: levelState),
-                      ),
-                      Consumer<LevelState>(
-                        builder: (context, levelState, child) => Expanded(
-                          child: Stack(
-                            children: [
-                              FlyingWord(
-                                  lesson: widget.lesson,
-                                  state: levelState,
-                                  duration: difficultyFlightTime[widget.difficulty] ??
-                                      Duration(seconds: 7),
-                                  numberFlyingWords:
-                                      difficultyWordcount[widget.difficulty]),
-                              // Confined to the play area, not the whole
-                              // screen (#69).
-                              Visibility(
-                                visible: _duringCelebration,
-                                child: IgnorePointer(
-                                  child: Confetti(
-                                    isStopped: !_duringCelebration,
-                                  ),
+                              InkResponse(
+                                onTap: () => _openSettings(context),
+                                child: Image.asset(
+                                  'assets/images/settings.png',
+                                  semanticLabel: l10n.settings,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(20.0),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: () => _confirmLeave(context),
-                            child: Text(l10n.back),
+                        Consumer<LevelState>(
+                          builder: (context, levelState, child) => TextProgress(
+                              lesson: widget.lesson, state: levelState),
+                        ),
+                        Consumer<LevelState>(
+                          builder: (context, levelState, child) => Expanded(
+                            child: Stack(
+                              children: [
+                                FlyingWord(
+                                    lesson: widget.lesson,
+                                    state: levelState,
+                                    duration: difficultyFlightTime[widget.difficulty] ??
+                                        Duration(seconds: 7),
+                                    numberFlyingWords:
+                                        difficultyWordcount[widget.difficulty]),
+                                // Confined to the play area, not the whole
+                                // screen (#69).
+                                Visibility(
+                                  visible: _duringCelebration,
+                                  child: IgnorePointer(
+                                    child: Confetti(
+                                      isStopped: !_duringCelebration,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                        Padding(
+                          padding: const EdgeInsets.all(20.0),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: () => _confirmLeave(context),
+                              child: Text(l10n.back),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 // Tapping anywhere skips the fixed celebration wait (#69);

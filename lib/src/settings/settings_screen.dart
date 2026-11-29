@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../ads/ads_controller.dart';
+import '../games_services/games_services.dart';
 import '../in_app_purchase/in_app_purchase.dart';
 import '../player_progress/player_progress.dart';
 import '../style/palette.dart';
@@ -69,6 +70,29 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
             ),
+            Consumer<GamesServicesController?>(
+                builder: (context, gamesServices, child) {
+              if (gamesServices == null) {
+                // Not available on this platform (web, iOS for now).
+                return const SizedBox.shrink();
+              }
+              final signedIn = gamesServices.isSignedIn;
+              return _SettingsLine(
+                l10n.playGames,
+                Text(signedIn ? l10n.playGamesSignOut : l10n.playGamesSignIn),
+                onSelected: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  if (signedIn) {
+                    await gamesServices.signOut();
+                    messenger.showSnackBar(
+                        SnackBar(content: Text(l10n.playGamesSignedOut)));
+                  } else if (!await gamesServices.signIn()) {
+                    messenger.showSnackBar(
+                        SnackBar(content: Text(l10n.playGamesSignInFailed)));
+                  }
+                },
+              );
+            }),
             Consumer<InAppPurchaseController?>(
                 builder: (context, inAppPurchase, child) {
               if (inAppPurchase == null) {

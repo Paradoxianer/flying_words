@@ -38,6 +38,13 @@ class AdsController {
   Future<void> initialize() async {
     await _gatherConsent();
     if (await ConsentInformation.instance.canRequestAds()) {
+      // A Bible-verse game: only ads rated suitable for all audiences ("G"),
+      // so no dating, gambling or other mature-rated ads. Set before the
+      // first ad request; the sensitive-category blocks in the AdMob console
+      // add to this.
+      await _instance.updateRequestConfiguration(
+        RequestConfiguration(maxAdContentRating: MaxAdContentRating.g),
+      );
       await _instance.initialize();
     } else {
       _log.warning('Ads consent not resolved; not initializing ads SDK.');

@@ -139,12 +139,13 @@ void guardedMain() {
   // yet, so signing in there would just fail. Add `|| Platform.isIOS` back
   // once that's done.
   if (!kIsWeb && Platform.isAndroid) {
+    // Not initialized here: the main menu does that once the privacy notice
+    // is acknowledged, so the sign-in prompt can't appear on top of the
+    // notice that explains it. The prompt itself only shows up on the very
+    // first start, afterwards it is up to the settings screen (#126).
     gamesServicesController = GamesServicesController(
       persistence: LocalStorageGamesSignInPersistence(),
-    )
-      // Silent check; the sign-in prompt only shows up on the very first
-      // start, afterwards it is up to the settings screen (#126).
-      ..initialize();
+    );
   }
 
   InAppPurchaseController? inAppPurchaseController;
@@ -407,15 +408,17 @@ class MyApp extends StatelessWidget {
               persistence: settingsPersistence,
             )..loadStateFromPersistence(),
           ),
-          ProxyProvider2<SettingsController, ValueNotifier<AppLifecycleState>,
-              AudioController>(
+          ProxyProvider3<SettingsController, ValueNotifier<AppLifecycleState>,
+              ConsentController, AudioController>(
             // Ensures that the AudioController is created on startup,
             // and not "only when it's needed", as is default behavior.
             // This way, music starts immediately.
             lazy: false,
             create: (context) => AudioController()..initialize(),
-            update: (context, settings, lifecycleNotifier, audio) {
+            update: (context, settings, lifecycleNotifier, consent, audio) {
               if (audio == null) throw ArgumentError.notNull();
+              // Consent first: music waits for the privacy notice.
+              audio.attachConsent(consent);
               audio.attachSettings(settings);
               audio.attachLifecycleNotifier(lifecycleNotifier);
               return audio;

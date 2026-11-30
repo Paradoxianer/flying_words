@@ -31,6 +31,7 @@ class GamesServicesController extends ChangeNotifier {
         _persistence = persistence ?? MemoryOnlyGamesSignInPersistence();
 
   final Completer<void> _initialized = Completer();
+  bool _initializeStarted = false;
 
   bool _signedIn = false;
 
@@ -77,7 +78,13 @@ class GamesServicesController extends ChangeNotifier {
   /// player answers is remembered, so declining isn't asked again at every
   /// start. Signing in later, or out again, is up to the player via
   /// [signIn] / [signOut].
+  ///
+  /// Only the first call does anything; later calls wait for that one. The
+  /// main menu calls this once the privacy notice is acknowledged, so the
+  /// sign-in prompt never appears before the notice that explains it.
   Future<void> initialize() async {
+    if (_initializeStarted) return _initialized.future;
+    _initializeStarted = true;
     try {
       final enabled = await _persistence.getEnabled();
       if (enabled == false) {

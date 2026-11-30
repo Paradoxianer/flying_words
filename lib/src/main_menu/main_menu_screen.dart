@@ -2,6 +2,8 @@
 // for details. All rights reserved. Use of this source code is governed by a
 // BSD-style license that can be found in the LICENSE file.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -44,8 +46,14 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
   /// Settings, so the legal wording only lives in one place.
   Future<void> _maybeShowPrivacyNotice() async {
     final consent = context.read<ConsentController>();
+    final games = context.read<GamesServicesController?>();
     await consent.getLatestFromStore();
-    if (!mounted || consent.privacyNoticeSeen) return;
+    if (!mounted) return;
+    if (consent.privacyNoticeSeen) {
+      // Play Games only after the notice that explains it (#111, #126).
+      unawaited(games?.initialize());
+      return;
+    }
     final l10n = AppLocalizations.of(context)!;
     final palette = context.read<Palette>();
 
@@ -69,6 +77,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
               onPressed: () {
                 consent.markPrivacyNoticeSeen();
                 Navigator.of(dialogContext).pop();
+                unawaited(games?.initialize());
               },
               child: Text(l10n.privacyNoticeAcceptButton),
             ),

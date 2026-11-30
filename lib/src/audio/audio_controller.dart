@@ -9,6 +9,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
 
+import '../legal/consent_controller.dart';
 import '../settings/settings.dart';
 import 'songs.dart';
 import 'sounds.dart';
@@ -32,6 +33,13 @@ class AudioController {
   SettingsController? _settings;
 
   ValueNotifier<AppLifecycleState>? _lifecycleNotifier;
+
+  ConsentController? _consent;
+
+  /// Music stays silent until the first-launch privacy notice has been
+  /// acknowledged, so nobody is surprised by sound behind that dialog.
+  /// Without an attached [ConsentController] (e.g. in tests) it may play.
+  bool get _musicAllowed => _consent?.privacyNoticeSeen ?? true;
 
   /// Creates an instance that plays music and sound.
   ///
@@ -61,6 +69,27 @@ class AudioController {
 
     lifecycleNotifier.addListener(_handleAppLifecycle);
     _lifecycleNotifier = lifecycleNotifier;
+  }
+
+  /// Holds the music back until [ConsentController.privacyNoticeSeen] is
+  /// true, then starts it if the settings allow. Attach this before
+  /// [attachSettings], which would otherwise start the music right away.
+  void attachConsent(ConsentController consent) {
+    if (_consent == consent) return;
+    _consent?.removeListener(_consentHandler);
+    _consent = consent;
+    consent.addListener(_consentHandler);
+  }
+
+  void _consentHandler() {
+    final settings = _settings;
+    if (_musicAllowed &&
+        settings != null &&
+        !settings.muted.value &&
+        settings.musicOn.value &&
+        _musicPlayer.state != PlayerState.playing) {
+      _resumeMusic();
+    }
   }
 
   /// Enables the [AudioController] to track changes to settings.
@@ -95,6 +124,7 @@ class AudioController {
 
   void dispose() {
     _lifecycleNotifier?.removeListener(_handleAppLifecycle);
+    _consent?.removeListener(_consentHandler);
     _stopAllSound();
     _musicPlayer.dispose();
     for (final player in _sfxPlayers) {
@@ -199,6 +229,10 @@ class AudioController {
   }
 
   Future<void> _resumeMusic() async {
+    if (!_musicAllowed) {
+      _log.info('Holding music back until the privacy notice is seen');
+      return;
+    }
     _log.info('Resuming music');
     switch (_musicPlayer.state) {
       case PlayerState.paused:
@@ -243,6 +277,10 @@ class AudioController {
   }
 
   void _startMusic() {
+    if (!_musicAllowed) {
+      _log.info('Holding music back until the privacy notice is seen');
+      return;
+    }
     _log.info('starting music');
     _playFirstSongInPlaylist();
   }

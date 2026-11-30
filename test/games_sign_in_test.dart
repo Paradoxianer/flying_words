@@ -42,6 +42,18 @@ void main() {
       expect(await store.getEnabled(), isTrue);
     });
 
+    test('initialize runs only once, even when the main menu calls it again',
+        () async {
+      final backend = _FakeBackend(acceptsSignIn: false);
+      final controller = GamesServicesController(
+          backend: backend, persistence: MemoryOnlyGamesSignInPersistence());
+
+      await Future.wait([controller.initialize(), controller.initialize()]);
+      await controller.initialize();
+
+      expect(backend.signInCalls, 1);
+    });
+
     test('first start: a declined prompt is remembered and never repeated',
         () async {
       final backend = _FakeBackend(acceptsSignIn: false);

@@ -38,12 +38,12 @@ class AdsController {
   Future<void> initialize() async {
     await _gatherConsent();
     if (await ConsentInformation.instance.canRequestAds()) {
-      // A Bible-verse game: only ads rated suitable for all audiences ("G"),
-      // so no dating, gambling or other mature-rated ads. Set before the
-      // first ad request; the sensitive-category blocks in the AdMob console
-      // add to this.
+      // A Bible-verse game rated 13+: no ads above "T" (teen), so nothing
+      // mature-rated. Matches the account-level rating in the AdMob console;
+      // dating, sexual content, gambling etc. are additionally blocked there
+      // as sensitive categories. Set before the first ad request.
       await _instance.updateRequestConfiguration(
-        RequestConfiguration(maxAdContentRating: MaxAdContentRating.g),
+        RequestConfiguration(maxAdContentRating: MaxAdContentRating.t),
       );
       await _instance.initialize();
     } else {

@@ -57,6 +57,7 @@ import 'src/play_session/play_session_screen.dart';
 import 'src/player_progress/persistence/local_storage_player_progress_persistence.dart';
 import 'src/player_progress/persistence/player_progress_persistence.dart';
 import 'src/player_progress/player_progress.dart';
+import 'src/review/review_prompter.dart';
 import 'src/settings/persistence/local_storage_settings_persistence.dart';
 import 'src/settings/persistence/settings_persistence.dart';
 import 'src/settings/settings.dart';
@@ -400,6 +401,16 @@ class MyApp extends StatelessWidget {
           ChangeNotifierProvider<CustomVersesController>.value(
               value: customVersesController),
           Provider<AdsController?>.value(value: adsController),
+          // Store rating prompt after a few wins - Android only for now
+          // (no iOS App Store listing yet).
+          Provider<ReviewPrompter?>(
+            create: (context) => !kIsWeb && Platform.isAndroid
+                ? ReviewPrompter(
+                    backend: InAppReviewBackend(),
+                    persistence: LocalStorageReviewPromptPersistence(),
+                  )
+                : null,
+          ),
           ChangeNotifierProvider<InAppPurchaseController?>.value(
               value: inAppPurchaseController),
           Provider<SettingsController>(

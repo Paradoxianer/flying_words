@@ -112,6 +112,19 @@
     }
   },
   "share": "Teilen",
+  "shareWinText": "Ich habe {reference} bei Flying Words auswendig gelernt! {stars} · {score} Punkte{blind}\n\n„{verseText}“\n\nKostenlos für Android: {playUrl}\nIm Browser spielen: {webUrl}",
+  "@shareWinText": {
+    "description": "Text shared from the win screen; doubles as an invitation to the game.",
+    "placeholders": {
+      "reference": {"type": "String"},
+      "stars": {"type": "String"},
+      "score": {"type": "int"},
+      "blind": {"type": "String"},
+      "verseText": {"type": "String"},
+      "playUrl": {"type": "String"},
+      "webUrl": {"type": "String"}
+    }
+  },
   "continueLabel": "Weiter",
   "statsBlock": "Score: {score}\nFehler: {errors}\nZeit: {time}",
   "@statsBlock": {

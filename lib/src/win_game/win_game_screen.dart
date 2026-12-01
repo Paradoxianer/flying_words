@@ -21,6 +21,7 @@ import '../jokers/joker_type.dart';
 import '../jokers/joker_type_info.dart';
 import '../play_session/text_progress.dart';
 import '../player_progress/player_progress.dart';
+import '../review/review_prompter.dart';
 import '../style/palette.dart';
 import '../style/scriptorium_text.dart';
 import '../style/responsive_screen.dart';
@@ -121,6 +122,7 @@ class WinGameScreen extends StatelessWidget {
             // neither leave an empty half screen while loading nor overlap
             // the text on small phones - it used to sit in an Expanded that
             // was often shorter than the 250px medium rectangle.
+            const _ReviewOnWin(),
             if (adsControllerAvailable && !adsRemoved)
               const Center(child: BannerAdWidget()),
             Expanded(
@@ -257,7 +259,9 @@ class WinGameScreen extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () {
                   final text = winShareText(
+                    l10n,
                     verse: lesson.verse,
+                    verseText: lesson.text,
                     stars: earnedStars,
                     maxStars: maxStars,
                     score: score.score,
@@ -283,6 +287,31 @@ class WinGameScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Counts this win for the store rating prompt and, on the right win,
+/// shows the rating sheet - after a short pause, so the player first sees
+/// their result. Renders nothing.
+class _ReviewOnWin extends StatefulWidget {
+  const _ReviewOnWin();
+
+  @override
+  State<_ReviewOnWin> createState() => _ReviewOnWinState();
+}
+
+class _ReviewOnWinState extends State<_ReviewOnWin> {
+  @override
+  void initState() {
+    super.initState();
+    final prompter = context.read<ReviewPrompter?>();
+    if (prompter == null) return;
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) prompter.recordWin();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 /// One earned Joker, flying in with a short delay so a multi-Joker reward

@@ -112,6 +112,7 @@
     }
   },
   "share": "Share",
+  "shareWinText": "I learned {reference} by heart with Flying Words! {stars} · {score} points{blind}\n\n“{verseText}”\n\nFree for Android: {playUrl}\nPlay in the browser: {webUrl}",
   "continueLabel": "Continue",
   "statsBlock": "Score: {score}\nErrors: {errors}\nTime: {time}",
   "@statsBlock": {
